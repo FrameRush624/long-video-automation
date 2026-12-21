@@ -43,3 +43,7 @@ jobs:
 
       - name: Video uretim sistemi testleri
         run: python -m unittest engine.test_production_manager -v
+
+      - name: Senaryo sistemi testleri
+        run: python -m unittest engine.test_script_manager -v
+        
