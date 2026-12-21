@@ -12,12 +12,12 @@ jobs:
       - name: Depoyu indir
         uses: actions/checkout@v4
 
-      - name: Python ortamini hazirla
+      - name: Python ortamını hazırla
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Ayar dosyasini dogrula
+      - name: Ayar dosyasını doğrula
         run: |
           python - <<'PY'
           import json
@@ -26,7 +26,7 @@ jobs:
           path = Path("config/settings.json")
 
           if not path.exists():
-              raise FileNotFoundError("settings.json bulunamadi!")
+              raise FileNotFoundError("settings.json bulunamadı!")
 
           with path.open(encoding="utf-8") as file:
               settings = json.load(file)
@@ -35,10 +35,10 @@ jobs:
           assert settings["visuals"]["style"] == "hybrid"
           assert settings["budget"]["paid_services_allowed"] is False
 
-          print("JSON dosyasi basariyla okundu.")
-          print("Dil:", settings["project"]["language"])
-          print("Gorsel stil:", settings["visuals"]["style"])
-          print("Ucretli servisler:", settings["budget"]["paid_services_allowed"])
-          print("Sistem ayarlari dogrulandi.")
+          print("JSON dosyası başarıyla okundu.")
+          print("Sistem ayarları doğrulandı.")
           PY
-          
+
+      - name: Konu hafızası testleri
+        run: python -m unittest engine.test_topic_manager -v
+        
