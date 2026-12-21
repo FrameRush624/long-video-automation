@@ -14,12 +14,30 @@ class TopicManagerTests(unittest.TestCase):
         self.memory_file = Path(self.temp_dir.name) / "topics.json"
 
         initial_data = {
-            "version": 1,
+            "version": 2,
             "project": "Ya Boyle Olsaydi - Long Video",
             "language": "tr",
             "topics": [],
             "series": [],
-            "last_updated": None
+            "metadata": {
+                "created_at": None,
+                "last_updated": None,
+                "total_topics": 0,
+                "total_series": 0
+            },
+            "settings": {
+                "similarity_threshold": 0.72,
+                "allow_duplicate_topics": False,
+                "default_topic_status": "planned",
+                "allowed_topic_statuses": [
+                    "planned",
+                    "researching",
+                    "scripted",
+                    "produced",
+                    "published",
+                    "rejected"
+                ]
+            }
         }
 
         self.memory_file.write_text(
@@ -66,17 +84,42 @@ class TopicManagerTests(unittest.TestCase):
         self.assertFalse(second["success"])
 
     def test_memory_is_saved_correctly(self):
-        topic_manager.add_topic("Napolyon günümüzde yaşasaydı")
+        topic_manager.add_topic(
+            "Napolyon günümüzde yaşasaydı",
+            series="Tarihi Kişiler"
+        )
 
         memory = topic_manager.load_memory()
 
         self.assertEqual(len(memory["topics"]), 1)
-        self.assertEqual(
-            memory["topics"][0]["title"],
+        self.assertEqual(len(memory["series"]), 1)
+        self.assertEqual(memory["metadata"]["total_topics"], 1)
+        self.assertEqual(memory["metadata"]["total_series"], 1)
+
+    def test_topic_status_can_be_updated(self):
+        topic_manager.add_topic(
             "Napolyon günümüzde yaşasaydı"
         )
+
+        result = topic_manager.update_topic_status(
+            "Napolyon günümüzde yaşasaydı",
+            "researching"
+        )
+
+        self.assertTrue(result["success"])
+        self.assertEqual(
+            result["topic"]["status"],
+            "researching"
+        )
+
+    def test_invalid_status_is_rejected(self):
+        with self.assertRaises(ValueError):
+            topic_manager.add_topic(
+                "Yeni bir konu",
+                status="invalid"
+            )
 
 
 if __name__ == "__main__":
     unittest.main()
-  
+    
