@@ -38,5 +38,8 @@ jobs:
           print("Ayar dosyasi dogrulandi.")
           PY
 
-      - name: Konu hafızası testleri
+      - name: Konu hafizasi testleri
         run: python -m unittest engine.test_topic_manager -v
+
+      - name: Video uretim sistemi testleri
+        run: python -m unittest engine.test_production_manager -v
