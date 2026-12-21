@@ -1,3 +1,4 @@
+
 name: Uzun Video Botu - Sistem Testi
 
 on:
@@ -8,11 +9,36 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Sistem kontrolü
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Python ortamini hazirla
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Ayar dosyasini dogrula
         run: |
-          echo "Uzun video otomasyonu başlatıldı."
-          echo "GitHub Actions çalışıyor."
-          echo "Sistem testi başarılı."
-          echo "Tarih:"
-          date -u
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("config/settings.json")
+
+          if not path.exists():
+              raise FileNotFoundError("settings.json bulunamadi!")
+
+          with path.open(encoding="utf-8") as file:
+              settings = json.load(file)
+
+          assert settings["project"]["language"] == "tr"
+          assert settings["visuals"]["style"] == "hybrid"
+          assert settings["budget"]["paid_services_allowed"] is False
+
+          print("JSON dosyasi basariyla okundu.")
+          print("Dil:", settings["project"]["language"])
+          print("Gorsel stil:", settings["visuals"]["style"])
+          print("Ucretli servisler:", settings["budget"]["paid_services_allowed"])
+          print("Sistem ayarlari dogrulandi.")
+          PY
           
